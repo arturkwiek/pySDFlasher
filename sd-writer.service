@@ -1,0 +1,15 @@
+[Unit]
+Description=pySDFlasher — webowy program do nagrywania kart SD
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/pySDFlasher
+ExecStart=/opt/pySDFlasher/.venv/bin/uvicorn app:app --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5s
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

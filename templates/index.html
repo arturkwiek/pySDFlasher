@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pySDFlasher</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-icon">💾</div>
+    <h1>pySDFlasher</h1>
+    <p class="subtitle">Nagraj obraz systemu na kartę SD przez przeglądarkę</p>
+  </header>
+
+  <main>
+    <!-- ── Panel nagrywania ── -->
+    <section class="card" id="flashForm">
+      <h2>Nagrywanie</h2>
+
+      <div class="form-group">
+        <label for="image">Obraz systemu</label>
+        <select id="image">
+          {% if images %}
+            {% for img in images %}
+              <option value="{{ img }}">{{ img }}</option>
+            {% endfor %}
+          {% else %}
+            <option disabled value="">Brak obrazów w /srv/images</option>
+          {% endif %}
+        </select>
+        {% if not images %}
+        <p class="hint">⚠ Skopiuj pliki .img / .img.xz / .zip do <code>/srv/images</code> i odśwież stronę.</p>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="device">
+          Urządzenie docelowe (USB)
+          <button type="button" id="refreshDisks" class="btn-sm" title="Odśwież listę dysków">↺ Odśwież</button>
+        </label>
+        <select id="device">
+          {% if disks %}
+            {% for disk in disks %}
+              <option value="{{ disk.path }}">{{ disk.path }} — {{ disk.model }} ({{ disk.size }})</option>
+            {% endfor %}
+          {% else %}
+            <option disabled value="">Brak wykrytych dysków USB</option>
+          {% endif %}
+        </select>
+        {% if not disks %}
+        <p class="hint">⚠ Podłącz czytnik kart SD, włóż kartę i kliknij ↺ Odśwież.</p>
+        {% endif %}
+      </div>
+
+      <div class="warning-box">
+        ⚠ <strong>Uwaga:</strong> operacja nieodwracalnie nadpisze zawartość wybranego nośnika.
+      </div>
+
+      <button id="flashBtn" class="btn-primary"
+        {% if not images or not disks %}disabled{% endif %}>
+        ▶ Nagraj kartę SD
+      </button>
+    </section>
+
+    <!-- ── Panel postępu ── -->
+    <section class="card hidden" id="progressCard">
+      <h2>Postęp nagrywania</h2>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%">0%</div>
+      </div>
+      <p class="progress-detail" id="progressDetail"></p>
+
+      <div id="logOutput" class="log" aria-live="polite"></div>
+
+      <p class="cancel-note">Anulowanie zatrzymuje podgląd postępu, lecz nie przerywa trwającego zapisu na serwerze.</p>
+      <button id="cancelBtn" class="btn-danger">✕ Anuluj podgląd</button>
+    </section>
+
+    <!-- ── Panel wyniku ── -->
+    <section class="card hidden" id="resultCard">
+      <div class="result-icon" id="resultIcon">✔</div>
+      <p class="result-message" id="resultMessage"></p>
+      <button id="newFlashBtn" class="btn-primary">← Nagraj kolejną kartę</button>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
